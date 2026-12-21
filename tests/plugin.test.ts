@@ -57,7 +57,7 @@ test('the claim file is the plugin\'s own name, and is a real overlay of the con
   for (const fn of ['set', 'add', 'cancel']) {
     assert.match(src, new RegExp(`^function ${fn}_stirling-pdf_users\\(\\) \\{ ${fn}_stirling_pdf_users "\\$@" ; \\}$`, 'm'), `the core asks for ${fn}_stirling-pdf_users, by the plugin's name`);
   }
-  assert.match(src, /^function testing_configure_stirling-pdf\(\) \{ testing_configure_stirling_pdf "\$@" ; \}$/m);
+  assert.doesNotMatch(src, /^function testing_configure_stirling-pdf\(/m, 'the core runs every testing_configure_* function: a second name would run the hook twice');
 });
 
 test('the app is the ultra-lite edition with no login, sends nothing out, and every container is capped', () => {

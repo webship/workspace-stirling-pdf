@@ -89,7 +89,7 @@ run.
 | --- | --- |
 | `commands/cmd-stirling-pdf-project.sh` | The builder, in the Build list as **Stirling-PDF (the web PDF toolkit, no login)**, installed in every sites folder |
 | `commands/cmd-tools-stirling-pdf-cli.sh` | The run of a site: what it is, a path of its API, the operations it does not offer, a restart, its log, what it holds |
-| `scripts/functions/fun-stirling-pdf.sh` | The functions both call, and the hooks the core's tools look for (`set_stirling-pdf_users`, `add_stirling-pdf_users`, `cancel_stirling-pdf_users`, `testing_configure_stirling-pdf`, each calling its underscored name) |
+| `scripts/functions/fun-stirling-pdf.sh` | The functions both call, and the hooks the core's tools look for (`set_stirling_pdf_users`, `add_stirling_pdf_users`, `cancel_stirling_pdf_users`, each also under its dashed name, and `testing_configure_stirling_pdf`) |
 | `scripts/args/arg-stirling-pdf.sh`, `scripts/args/arg-stirling-pdf-cli.sh` | Their arguments |
 | `testing/site.feature` | The first feature a site gets when testing is set up |
 | `ai/agents/`, `ai/skills/`, `ai/commands/`, `ai/prompts/` | The AI items |

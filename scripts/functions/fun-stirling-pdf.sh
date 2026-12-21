@@ -14,12 +14,13 @@
 # capped at 1 GB.
 #
 # DDEV has no project type for it, so a project is recognised by a file (.ddev/config.stirling-pdf.yaml, written by
-# the builder), and four names are the ones the core's tools look for (the core asks for them under the plugin's name,
-# stirling-pdf; the dashed names call the underscored ones):
-#   set_stirling-pdf_users          the default accounts: none, this edition has no accounts
-#   add_stirling-pdf_users          nothing to add
-#   cancel_stirling-pdf_users       nothing to remove
-#   testing_configure_stirling-pdf  the step pack in the testing stack (cmd-tools-testing.sh <project>)
+# the builder), and four names are the ones the core's tools look for (the core asks for the user tools by the plugin's
+# name, with its dash or with an underscore, so each has both; it runs every testing_configure_* function, so that one
+# has one name only):
+#   set_stirling_pdf_users          the default accounts: none, this edition has no accounts
+#   add_stirling_pdf_users          nothing to add
+#   cancel_stirling_pdf_users       nothing to remove
+#   testing_configure_stirling_pdf  the step pack in the testing stack (cmd-tools-testing.sh <project>)
 
 # The step pack the toolkit is tested with and the release line it is required at.
 readonly STIRLING_PDF_STEPS_PACKAGE='@webship-js/stirling-pdf-steps';
@@ -392,4 +393,3 @@ PYEOF
       && echo "  tests/features/site.feature: a first feature for the tools list, a merge and the server's status" ;
   fi
 }
-function testing_configure_stirling-pdf() { testing_configure_stirling_pdf "$@" ; }
