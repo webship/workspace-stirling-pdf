@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0 (2026-12-21)
+
+- First release: the builder `cmd-stirling-pdf-project.sh` (the web PDF toolkit 3.6.2 from its official ultra-lite
+  image in a DDEV project of its own: no login, no accounts, no server-side file storage; analytics and the update
+  check off; its web app and API at the project's address, each container capped at 1 GB; `--install` gives it the
+  test settings of `@webship-js/stirling-pdf-steps`), the CLI tool `cmd-tools-stirling-pdf-cli.sh` (status, `--api`,
+  `--unavailable`, `--restart`, `--logs`, `--counts`), the testing hook that wires the step pack into the testing
+  setup, and the AI items: the agents `stirling-pdf-site-builder` and `stirling-pdf-tester`, the skill
+  `stirling-pdf-scenarios`, the command `/stirling-pdf-test` and two prompts.

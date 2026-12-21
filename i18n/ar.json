@@ -1,0 +1,10 @@
+{
+  "--install` from a sites folder (dev, test, sandboxes, demos):": "--install` من مجلد مواقع (dev وtest وsandboxes وdemos):",
+  ".ddev.site to the app (the official stirlingtools/stirling-pdf ultra-lite image at a pinned release): its web app and its API.": ".ddev.site إلى التطبيق (الصورة الرسمية الخفيفة stirlingtools/stirling-pdf بإصدار مثبّت): تطبيق الويب وواجهته البرمجية.",
+  "` reads a path of its API, `--unavailable` lists the operations it does not offer,": "` يقرأ مسارًا من واجهته البرمجية، و`--unavailable` يعرض العمليات التي لا يوفّرها،",
+  "`bash cmd-stirling-pdf-project.sh": "`bash cmd-stirling-pdf-project.sh",
+  "`bash cmd-tools-stirling-pdf-cli.sh": "`bash cmd-tools-stirling-pdf-cli.sh",
+  "`bash cmd-tools-testing.sh": "`bash cmd-tools-testing.sh",
+  "Stirling-PDF": "Stirling-PDF",
+  "A builder for the Stirling-PDF web PDF toolkit (the ultra-lite image, no login, the test settings of its step pack), and its tools": "منشئ لمجموعة أدوات PDF على الويب Stirling-PDF (الصورة الخفيفة، دون تسجيل دخول، مع إعدادات الاختبار لحزمة خطواتها)، وأدواتها"
+}
