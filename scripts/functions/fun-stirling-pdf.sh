@@ -168,16 +168,15 @@ function stirling_pdf_api() {
 
 function stirling_pdf_json() { python3 -c "import json,sys; d=json.load(sys.stdin); $1" ; }
 
-# Wait until the app says it is UP in the project.
+# Wait until the app says it is UP in the project: curl asks again every two seconds until it answers, for up to
+# plugin_stirling_pdf_wait seconds (core/config/plugin.stirling-pdf.settings.yml, 240 by default).
 function stirling_pdf_wait() {
-  local i ;
-  for i in $(seq 1 120) ; do
-    if stirling_pdf_api /v1/info/status 2>/dev/null | grep -q '"UP"' ; then
-      return 0 ;
-    fi
-    sleep 2 ;
-  done
-  echo "The app did not answer UP; the last lines of its log:" ;
+  local limit="${plugin_stirling_pdf_wait:-240}" ;
+  [[ "${limit}" =~ ^[1-9][0-9]*$ ]] || limit=240 ;
+  if stirling_pdf_web "curl -fsS --retry ${limit} --retry-delay 2 --retry-all-errors --retry-max-time ${limit} --max-time 30 'http://stirlingpdf:8080/api/v1/info/status'" 2>/dev/null | grep -q '"UP"' ; then
+    return 0 ;
+  fi
+  echo "The app did not answer UP within ${limit} s; the last lines of its log:" ;
   ddev logs -s stirlingpdf --tail 20 < /dev/null 2>&1 | tail -20 ;
   return 1 ;
 }
@@ -203,16 +202,16 @@ function stirling_pdf_build() {
 
   cd ${WORKSPACE_ROOT}/${doc_name} || exit 1 ;
 
-  drop_database ;
+  stirling_pdf_ddev_locked drop_database ;
   rm -rf "${PROJECT_NAME}" ;
   mkdir -p "${PROJECT_NAME}" ;
   cd "${project_path}" || exit 1 ;
 
   # nginx in the web container (in front of the app), no database container.
-  ddev config --project-type=php --docroot=public --webserver-type=nginx-fpm --project-name=${PROJECT_NAME} \
+  stirling_pdf_ddev_locked ddev config --project-type=php --docroot=public --webserver-type=nginx-fpm --project-name=${PROJECT_NAME} \
     --omit-containers=db --nodejs-version=$(ddev_nodejs_version) < /dev/null || exit 1 ;
   stirling_pdf_write_ddev_config "${project_path}" "${INSTALL}" || exit 1 ;
-  ddev_up start -y || exit 1 ;
+  stirling_pdf_ddev_locked ddev_up start -y || exit 1 ;
   stirling_pdf_wait || exit 1 ;
 
   if [ "${INSTALL}" == 'yes' ] ; then
@@ -255,7 +254,7 @@ function stirling_pdf_cli_tool() {
   stirling_pdf_enter_project || exit 1 ;
 
   if ! ddev describe -j 2>/dev/null | grep -q '"status":"running"' ; then
-    ddev start -y < /dev/null || exit 1 ;
+    stirling_pdf_ddev_locked ddev start -y < /dev/null || exit 1 ;
   fi
 
   if [ ! "${API}" == '_none_' ] ; then
@@ -270,7 +269,7 @@ function stirling_pdf_cli_tool() {
   if [ "${UNAVAILABLE}" == 'yes' ] ; then
     stirling_pdf_unavailable || exit 1 ;
   elif [ "${RESTART}" == 'yes' ] ; then
-    ddev restart < /dev/null || exit 1 ;
+    stirling_pdf_ddev_locked ddev restart < /dev/null || exit 1 ;
     stirling_pdf_wait || exit 1 ;
     echo "Stirling-PDF $(stirling_pdf_release): served again at https://${PROJECT_NAME}.ddev.site" ;
   elif [ "${LOGS}" == 'yes' ] ; then
@@ -392,4 +391,30 @@ PYEOF
     mkdir -p "${project_path}/tests/features" && cp "${feature}" "${project_path}/tests/features/site.feature" \
       && echo "  tests/features/site.feature: a first feature for the tools list, a merge and the server's status" ;
   fi
+}
+
+# One ddev config, start, restart or delete at a time on this machine: each one can recreate DDEV's shared router,
+# and two at once can leave it removed, taking every *.ddev.site address down. The lock is the one the dashboard and
+# the core's ddev wrapper hold (WORKSPACE_DDEV_LOCK names another file); a caller that holds it already says so with
+# DDEV_ROUTER_LOCK_HELD, and then it is not taken again. The wait for it is plugin_stirling_pdf_lock_wait seconds
+# (core/config/plugin.stirling-pdf.settings.yml, 1800 by default). With no flock on the machine the command runs as before.
+function stirling_pdf_ddev_locked() {
+  local lock="${WORKSPACE_DDEV_LOCK:-${WORKSPACE_ROOT}/.ddev-router.lock}" wait="${plugin_stirling_pdf_lock_wait:-1800}" fd rc ;
+  [[ "${wait}" =~ ^[0-9]+$ ]] || wait=1800 ;
+  if [ -n "${DDEV_ROUTER_LOCK_HELD:-}" ] || ! command -v flock > /dev/null 2>&1 || ! { exec {fd}>> "${lock}" ; } 2> /dev/null ; then
+    "$@" ;
+    return $? ;
+  fi
+  if ! flock -x -n "${fd}" ; then
+    echo "Waiting for another ddev config or start on this machine to finish (${lock})." ;
+    if ! flock -x -w "${wait}" "${fd}" ; then
+      exec {fd}>&- ;
+      echo "The ddev lock ${lock} was not free after ${wait} s." ;
+      return 1 ;
+    fi
+  fi
+  ( exec {fd}>&- ; export DDEV_ROUTER_LOCK_HELD=1 ; "$@" ) ;
+  rc=$? ;
+  exec {fd}>&- ;
+  return ${rc} ;
 }
