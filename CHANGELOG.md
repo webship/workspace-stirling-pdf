@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-27)
+
+- #3 Build under the network lock and wait without a sleep loop: `ddev config`, `ddev start`/`restart` and the
+  delete before a build hold the machine's ddev lock (the one the dashboard and the core's ddev wrapper hold), and
+  the wait for the app is curl asking again; `wait` and `lock_wait` in `core/config/plugin.stirling-
+  pdf.settings.yml`.
+
 ## 1.0.0 (2026-12-21)
 
 - First release: the builder `cmd-stirling-pdf-project.sh` (the web PDF toolkit 3.6.2 from its official ultra-lite
